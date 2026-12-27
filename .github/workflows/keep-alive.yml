@@ -1,0 +1,35 @@
+# Keeps the free Supabase project awake and keeps this repository active.
+# Supabase pauses free projects it considers inactive, so this runs twice a day
+# and makes a real database write (keep_alive updates one timestamp).
+name: keep-alive
+on:
+  schedule:
+    - cron: "17 6 * * *"    # daily, 09:17 Riyadh time
+    - cron: "47 17 * * *"   # daily, 20:47 Riyadh time
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write to the plan database
+        run: |
+          URL="https://yxrwubzcwvypkyjxbwpe.supabase.co/rest/v1/rpc"
+          KEY="sb_publishable_r679NOb9qE6YpLq_STORIA_1v7Ghiks"
+          call() {
+            curl -fsS --retry 5 --retry-delay 20 --retry-all-errors -X POST "$URL/$1" \
+              -H "apikey: $KEY" -H "Content-Type: application/json" -d "$2"
+            echo
+          }
+          call keep_alive '{}'
+      - uses: actions/checkout@v4
+      - name: Monthly heartbeat commit
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt $(( 30*24*3600 )) ]; then
+            date -u +%FT%TZ > .heartbeat
+            git config user.name "keep-alive bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add .heartbeat && git commit -m "heartbeat" && git push
+          fi
