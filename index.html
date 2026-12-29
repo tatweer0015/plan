@@ -212,6 +212,12 @@ main section.s>.li,main .li{background:#fff;border:0;border-radius:14px;padding:
 .tmu{display:flex;flex-wrap:wrap;gap:8px}.tmu label{position:relative;cursor:pointer;margin:0}.tmu input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.tmu span{display:inline-flex;align-items:center;min-height:40px;border:1.5px solid #cfdce8;border-radius:12px;padding:4px 14px;font-weight:500;font-size:15px;color:#33475a;background:#fff}
 .tmu input:checked+span{background:var(--u);border-color:var(--u);color:#fff;font-weight:600}.tmu input:focus-visible+span{outline:3px solid #ff8a2d;outline-offset:2px}.tmc .rec{margin-top:auto}.tmc .rec:not(:disabled){background:var(--main);color:#fff;border-color:var(--main)}.tmc .rec:disabled{opacity:.45}
 #dlg fieldset[hidden],#dlg fieldset label.sh[hidden]{display:none!important}
+/* splash keeps its own sizes, whatever the page classes of the same name say */
+#sp .lk{flex-direction:row-reverse;border:0;padding:0;margin:0;background:none;box-shadow:none}
+#sp .rg{height:auto;flex:none}
+#sp .wd{height:auto;flex:none}
+#sp .ln{height:7px;padding:0;margin:0;border:0;gap:0;background:none;box-shadow:none}#sp .ln i{height:7px;width:auto;min-width:0;border-radius:0;padding:0;margin:0}
+@media(max-width:560px){#sp .lk{flex-direction:column}}
 </style>
 <script src="supabase.js"></script>
 </head>
