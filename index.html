@@ -508,7 +508,16 @@ const enter=async s=>{if(rec){if(!rsh){rsh=true;gate('in');newpw()}return}if(!s)
 addEventListener('hashchange',()=>/^#a=/.test(location.hash)?location.reload():me&&go());addEventListener('focus',async()=>{if(!me||Date.now()-seen<6e4||document.querySelector('dialog[open]'))return;try{if(await load()){if(!document.querySelector('dialog[open]'))draw()}else await sb.auth.signOut({scope:'local'})}catch{}});
 {let first=1;try{first=!sessionStorage.getItem('sp');sessionStorage.setItem('sp','1')}catch{}if(first)splash()}
 setInterval(async()=>{if(me&&view==='sum'&&!document.querySelector('dialog[open]'))try{if(await load())draw()}catch{}},6e5);
-sb.auth.onAuthStateChange((ev,s)=>{if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='SIGNED_OUT')setTimeout(()=>enter(s),0)});
+const IDLE=18e5,MTG=108e5,OUTN='طلعناك تلقائياً لأن المنصة ما استُخدمت نص ساعة. ادخل من جديد.';let mine=Date.now(),mem=0,put0=0;
+const lastA=()=>{try{return Math.max(+localStorage.getItem('pl-act')||0,mem)}catch{return mem}},touch=()=>{mem=Date.now();put0=mem;try{localStorage.setItem('pl-act',mem)}catch{}};
+const idg=()=>{let d=$('#idl');if(!d){d=document.createElement('dialog');d.id='idl';d.dir='rtl';d.lang='ar';d.innerHTML='<form><h2>للحين معنا؟</h2><p>بنسجّل خروجك بعد <b id="idn"></b> ثانية حفاظاً على حسابك.</p><div class="row"><button class="p">كمّل</button></div></form>';document.body.append(d);d.querySelector('form').onsubmit=e=>{e.preventDefault();act()};d.oncancel=()=>act()}return d};
+const act=()=>{if(!myId)return;mine=Date.now();const d=$('#idl');if(d?.open)d.close();if(mine-put0>5e3||d)touch()};
+const idle=async()=>{if(!myId||rec)return;const n=Date.now();if($('dialog[open] [data-a=mx]')&&!document.hidden&&n-mine<MTG){touch();return}
+if(lastA()>n+6e4)touch();const left=IDLE-(n-lastA());if(left<=0){gnote=OUTN;touch();await sb.auth.signOut({scope:'local'});return}
+const d=idg();if(left<=6e4){$('#idn').textContent=Math.ceil(left/1e3);if(!d.open&&!document.hidden)d.showModal()}else if(d.open)d.close()};
+for(const v of['pointerdown','keydown','wheel','touchstart','input','mousemove'])addEventListener(v,()=>{if(Date.now()-mine>1e3&&!$('#idl')?.open)act()},{passive:true,capture:true});
+setInterval(idle,1e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)idle()});
+sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(ev==='INITIAL_SESSION'&&s&&!rec&&lastA()&&Date.now()-lastA()>IDLE){gnote=OUTN;touch();setTimeout(()=>sb.auth.signOut({scope:'local'}),0);return}if(s&&!myId)touch();if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='SIGNED_OUT')setTimeout(()=>enter(s),0)});
 }
 </script>
 
